@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
 import { rateLimit } from "@/lib/rate-limit";
-import { detectsDistress } from "@/lib/guardrails";
+import { CARE_ADDENDUM, detectsDistress } from "@/lib/guardrails";
 import { buildSystemPrompt, toApiMessages } from "@/lib/persona/prompt-builder";
 import type { Memory, Message } from "@/lib/types";
 
@@ -12,11 +12,6 @@ export const runtime = "nodejs";
 
 // Keep replies short and unhurried — a grief conversation breathes.
 const MAX_TOKENS = 1024;
-
-// An extra, in-the-moment instruction added only when the user's message shows
-// signs of crisis, on top of the standing guardrails in the system prompt.
-const CARE_ADDENDUM =
-  "\n\nThe person may be in real distress right now. Set the persona gently aside for a moment: respond as a caring presence, acknowledge their pain, and encourage them toward a real person who can be with them. Do not roleplay through this.";
 
 export async function POST(request: Request) {
   const supabase = createClient();

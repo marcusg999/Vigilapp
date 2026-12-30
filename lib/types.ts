@@ -1,7 +1,7 @@
 /**
  * Shared TypeScript shapes for the Pleroma data model.
  *
- * This mirrors the SQL in `supabase/migrations` (0002_tables.sql) exactly.
+ * This mirrors the SQL in `supabase/migrations` (0002_tables.sql, 0007_being_messages.sql) exactly.
  * It is hand-written so the whole app has one small, readable source of truth
  * for row shapes. Keep it in sync with the migrations.
  *
@@ -9,6 +9,8 @@
  * registry that clients can't read, and is checked via the `is_admin()` SQL
  * function (see lib/auth.ts). Profiles therefore carry no role.
  */
+
+import type { BeingId } from "@/lib/beings";
 
 export type MessageRole = "user" | "assistant";
 export type ContentCategory = "ritual" | "nde";
@@ -77,6 +79,15 @@ export type Offering = {
   loved_one_id: string;
   user_id: string;
   body: string;
+  created_at: string;
+}
+
+export type BeingMessage = {
+  id: string;
+  user_id: string;
+  being_id: BeingId;
+  role: MessageRole;
+  content: string;
   created_at: string;
 }
 
@@ -154,6 +165,10 @@ export type Database = {
       >;
       messages: Table<Message, WithDefaults<Message, "id" | "created_at">>;
       offerings: Table<Offering, WithDefaults<Offering, "id" | "created_at">>;
+      being_messages: Table<
+        BeingMessage,
+        WithDefaults<BeingMessage, "id" | "created_at">
+      >;
       content_items: Table<
         ContentItem,
         WithDefaults<

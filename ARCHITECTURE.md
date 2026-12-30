@@ -9,13 +9,14 @@ This document describes Pleroma's data model, its auth and Row-Level Security
 Pleroma is a Next.js (App Router) application backed by Supabase (Postgres, Auth,
 RLS). The browser talks to Supabase directly for the user's own data — safely,
 because RLS constrains every query to the signed-in user's rows. The Anthropic
-Claude API is reached from exactly one server route.
+Claude API is reached from exactly two server routes.
 
 ```
 Browser ──(anon key, RLS)──▶ Supabase Postgres
    │
    ├─▶ /api/chat ──(server, secret keys)──▶ Anthropic Claude API
    │                        └─(RLS)──▶ Supabase (load persona + persist turns)
+   ├─▶ /api/portal ──(same path, for the Aeons)
    └─▶ /api/account/* ──(export / true deletion)──▶ Supabase
 ```
 
@@ -33,6 +34,7 @@ TypeScript mirror is `lib/types.ts`).
 | `conversations` | a chat session with one loved one | `user_id` |
 | `messages` | individual turns; immutable once written | `user_id` |
 | `offerings` | written offerings left for the departed | `user_id` |
+| `being_messages` | words exchanged with the portal's Aeons, one thread per being (`0007`) | `user_id` |
 | `content_items` | admin-managed education (`category` ritual/nde, title, body, region, optional YouTube URL, `published`) | — (admin-owned) |
 | `audit_log` | append-only record of admin actions | `actor` |
 | `admin_users` | the admin registry (RLS on, **no policies**) | `user_id` |
@@ -90,8 +92,9 @@ content is never used to train models.
 
 ## Where the AI is called
 
-The Claude API is invoked in exactly one place: **`app/api/chat/route.ts`**
-(Node.js runtime). Nothing else imports the Anthropic SDK, and no provider key
+The Claude API is invoked in exactly two places: **`app/api/chat/route.ts`**
+(the echo) and **`app/api/portal/route.ts`** (the Aeons, below), both on the
+Node.js runtime. Nothing else imports the Anthropic SDK, and no provider key
 is ever in the client bundle.
 
 Request flow for `POST /api/chat { conversationId, message }`:
@@ -120,6 +123,22 @@ promise:
   `SupportResourceCard` (988) gently.
 - `TRANSPARENCY_NOTE` is shown in onboarding and signup, and a quiet reminder
   that "this is an echo" stays visible in the chat.
+
+### The portal
+
+`POST /api/portal { beingId, message }` follows the same steps as the chat
+route, against `being_messages`. The beings are defined in `lib/beings.ts`,
+whose guardrails go first in the prompt and are stricter than the echo's: a
+"higher" voice carries authority, so a being must never command, prophesy, call
+anyone chosen, or speak for the dead, and says plainly that it is an AI when
+sincerely asked.
+
+Voice is entirely in the browser (Web Speech API), so it needs no extra service
+or key. `useBeingVoice` speaks replies sentence by sentence over a low WebAudio
+tone; `useSpeechInput` hears one spoken turn and sends it on a pause. Speaking
+aloud works in all current browsers. Speech input depends on the browser, and
+the Speak button is hidden where it's missing. When distress is detected the
+reply is spoken plainly, without the being's delivery.
 
 ## The connection visualization
 

@@ -20,6 +20,7 @@ export function TopNav({
 
   const links = [
     { href: "/app", label: "Remembrance" },
+    { href: "/app/portal", label: "Portal" },
     { href: "/app/education", label: "Traditions" },
     { href: "/app/profile", label: "You" },
     ...(isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
@@ -27,13 +28,13 @@ export function TopNav({
 
   return (
     <header className="glass-bar sticky top-0 z-40">
-      <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+      <nav className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4">
         <Link href="/app" className="flex items-center gap-2">
           <FlameMark size={22} />
           <span className="font-display text-lg text-pearl">Pleroma</span>
         </Link>
 
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-6">
           {links.map((link) => {
             const active =
               link.href === "/app"

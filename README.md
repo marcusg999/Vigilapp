@@ -7,7 +7,9 @@ Pleroma lets a signed-in person create a profile, add a loved one, gather the
 memories that make that person themselves, pass through a slow WebGL "connection
 ritual," and then speak with a warm AI **echo** shaped from those memories.
 People can leave written offerings, and read an education section on mourning
-traditions and near-death-experience material curated by admins.
+traditions and near-death-experience material curated by admins. In the
+**portal** they can also write or talk aloud with four Aeons, figures from the
+Gnostic story the app is named for, and hear them answer.
 
 > **Guiding principle (non-negotiable).** Everything here is framed as *symbolic
 > ritual and remembrance*, never literal contact. The echo never claims to be
@@ -133,19 +135,24 @@ app/
     loved-ones/new/            guided persona onboarding
     loved-ones/[id]/           detail: memories, offerings, enter the ritual
     loved-ones/[id]/connect/   the ritual → chat experience
+    portal/                    the Aeons: choose a being, then type or talk
     education/                 "Traditions" — published content
     profile/                   account, MFA, data export + deletion
   admin/                       MFA-gated admin: dashboard + content CRUD
-  api/chat/                    the ONLY place the Claude API is called
+  api/chat/                    calls the Claude API (the echo)
+  api/portal/                  calls the Claude API (the Aeons)
   api/account/                 data export + true deletion
 components/
   ritual/                      r3f connection visualization (isolated shaders)
   chat/                        chat room + connect experience
+  portal/                      the beings' room, 4D forms, voice in and out
   admin/  app-shell/  brand/   supporting UI
 lib/
   supabase/                    browser, server, admin, and middleware clients
   guardrails.ts                symbolic-not-literal rules + distress detection
   persona/prompt-builder.ts    assembles the echo's system prompt
+  beings.ts                    the Aeons: characters, voices, rules, prompt
+  polytopes.ts                 geometry for the beings' 4D forms
   rate-limit.ts  auth.ts  audit.ts  types.ts
 supabase/
   migrations/                  schema, RLS, storage, seed
@@ -157,6 +164,8 @@ supabase/
 - **Symbolic framing** is enforced in the persona system prompt and surfaced to
   users (a transparency note in onboarding and a persistent reminder in chat).
 - **Lightweight distress detection** gently surfaces a support resource (988).
+- **Speech** in the portal uses the browser's own engines. Some browsers send
+  microphone audio to their maker to transcribe it; Pleroma stores only text.
 - **RLS on every table** — users can only read and write their own rows.
 - **Admin requires MFA** and a distinct admin registry.
 - **One-tap data export** and **true account deletion** (cascades all rows).
