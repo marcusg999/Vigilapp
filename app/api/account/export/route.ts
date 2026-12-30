@@ -26,6 +26,7 @@ export async function GET() {
     conversations,
     messages,
     offerings,
+    beingMessages,
   ] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     supabase.from("loved_ones").select("*"),
@@ -34,6 +35,7 @@ export async function GET() {
     supabase.from("conversations").select("*"),
     supabase.from("messages").select("*"),
     supabase.from("offerings").select("*"),
+    supabase.from("being_messages").select("*"),
   ]);
 
   const payload = {
@@ -46,6 +48,7 @@ export async function GET() {
     conversations: conversations.data ?? [],
     messages: messages.data ?? [],
     offerings: offerings.data ?? [],
+    being_messages: beingMessages.data ?? [],
   };
 
   return new NextResponse(JSON.stringify(payload, null, 2), {

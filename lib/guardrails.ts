@@ -30,6 +30,13 @@ export const PERSONA_GUARDRAILS = [
 ].join("\n");
 
 /**
+ * An extra, in-the-moment instruction added only when the user's message shows
+ * signs of crisis, on top of the standing guardrails in the system prompt.
+ */
+export const CARE_ADDENDUM =
+  "\n\nThe person may be in real distress right now. Set the persona gently aside for a moment: respond as a caring presence, acknowledge their pain, and encourage them toward a real person who can be with them. Do not roleplay through this.";
+
+/**
  * Lightweight distress detection. This is intentionally simple and errs toward
  * surfacing help: a few phrase patterns that suggest crisis or self-harm. It is
  * a safety net for the UI, not a diagnosis — the model is also instructed to
